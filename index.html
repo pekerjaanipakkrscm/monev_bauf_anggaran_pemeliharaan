@@ -63,7 +63,7 @@ var iso=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},3000)}
 function final(r){return r.status===ST[r.jenis][3]}
 function late(r){var m=/(\d+)\/(\d+)\/(\d+)/.exec(r.batas);if(!m||final(r)||r.bauf==='Ada'&&r.jenis==='BAUF')return false;return new Date(+m[3],m[2]-1,+m[1])<today}
-var API='https://script.google.com/macros/s/AKfycbzhw4LQitPrruXHwn-g-wrFTsKhHTXsLRDNj9d_M8qd4uvU7LQUBa1dPBz3AaDzop-w6Q/exec',pin=sessionStorage.getItem('pin')||'';
+var API='https://script.google.com/macros/s/AKfycbzjxHP77lVqKWwiHdkMPwa4WlIOF7SL-PBh5dsNm8RMIRSIP4-YinaDpNEhd56dbA7_dw/exec',pin=sessionStorage.getItem('pin')||'';
 function login(){pin=$('pw').value;sessionStorage.setItem('pin',pin);$('lg').className='ov';load()}
 function load(){if(!pin){$('lg').className='ov on';return}
 $('sub').textContent='Memuat data dari spreadsheet…';
