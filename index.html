@@ -60,7 +60,7 @@ var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},3000)}
 function final(r){var l=ST[r.jenis];return r.status===l[l.length-1]}
 function late(r){var m=/(\d+)\/(\d+)\/(\d+)/.exec(r.batas);if(!m||final(r)||r.bauf==='Ada'&&r.jenis==='BAUF')return false;return new Date(+m[3],m[2]-1,+m[1])<today}
-var API='PASTE_URL_WEB_APP_DI_SINI',pin=sessionStorage.getItem('pin')||'';
+var API='https://script.google.com/macros/s/AKfycby4JxqVzy3GV9OXL-iOhoTtEpyykaEKKJiu8iVqJLAFj2wQ7Xr7Rf5Q648JnAEOoN5Xyw/exec',pin=sessionStorage.getItem('pin')||'';
 function login(){pin=$('pw').value;sessionStorage.setItem('pin',pin);$('lg').className='ov';load()}
 function load(){if(!pin){$('lg').className='ov on';return}
 $('sub').textContent='Memuat data dari spreadsheet…';
