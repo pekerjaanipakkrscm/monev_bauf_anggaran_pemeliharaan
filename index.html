@@ -50,7 +50,8 @@ td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:top}td small
 <label>Status progres</label><select id="st" onchange="sync()"></select>
 <label id="dl">Tanggal</label><input type="date" id="dt">
 <div id="nw" style="display:none"><label id="nl">Nomor</label><input id="no" placeholder="Beberapa nomor (termin) dipisah spasi">
-<label>Nilai realisasi (Rp)</label><input type="number" id="rl" min="0" step="1" inputmode="numeric" oninput="fr()"><small id="rf" style="color:#0b6e7f;font-weight:600"></small></div>
+<label id="rb">Nilai realisasi (Rp)</label><input type="number" id="rl" min="0" step="1" inputmode="numeric" oninput="fr()"><small id="rf" style="color:#0b6e7f;font-weight:600"></small></div>
+<div id="tw" style="display:none"><label>Termin yang sudah tercatat (dijumlahkan otomatis)</label><div id="tl" class="hs"></div></div>
 <label>Tambah catatan</label><textarea id="ct" rows="3" placeholder="Kendala, tindak lanjut, dokumen yang kurang…"></textarea>
 <label>Riwayat catatan</label><div id="hs" class="hs"></div>
 <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="g" style="border:1px solid #e1e8ed" onclick="closeM()">Batal</button><button id="sv" onclick="save()">Simpan ke Spreadsheet</button></div></div></div>
@@ -104,7 +105,7 @@ var rows=base.filter(function(r){return (!fu||r.unit===fu)&&(!fk||r.rkakl===fk)&
 $('tb').innerHTML=rows.map(function(r){var p=r.kontrak?Math.min(100,r.realisasi/r.kontrak*100):0,f=final(r),s=r.status||'Belum Diisi';
 return '<tr><td>'+r.no+'</td><td style="min-width:280px"><b>'+esc(r.kegiatan)+'</b><small>'+esc(r.rkakl)+' · '+esc(r.unit)+' · '+esc(r.penyedia)+' · '+esc(r.pengadaan)+'</small></td>'
 +'<td><span class="chip '+r.jenis+'">'+(r.jenis==='BAPP'?'BAPP Termin':'BAUF')+'</span></td><td class="num">'+rp(r.kontrak)+'</td>'
-+'<td class="num">'+rp(r.realisasi)+'<div class="pg"><u style="width:'+p+'%"></u></div></td>'
++'<td class="num">'+rp(r.realisasi)+'<div class="pg"><u style="width:'+p+'%"></u></div>'+(r.termin.length?'<small>'+r.termin.length+' termin</small>':'')+'</td>'
 +'<td'+(late(r)?' class="late"':'')+'>'+(esc(r.batas)||'-')+(late(r)?'<small class="late">terlambat</small>':'')+'</td>'
 +'<td style="max-width:200px;word-break:break-all">'+esc(r.nomor||'-')+'<small>BAUF: '+esc(r.bauf||'-')+'</small></td>'
 +'<td><span class="chip '+(f?'ok':r.status?'wip':'')+'">'+s+'</span>'+(r.tgl?'<small>'+fd(r.tgl)+'</small>':'')+(r.catatan?'<small>'+esc(r.catatan)+(r.hist.length>1?' · '+r.hist.length+' riwayat':'')+'</small>':'')+(r.update?'<small>'+esc(r.update)+' · '+esc(r.oleh)+'</small>':'')+'</td>'
@@ -113,15 +114,21 @@ function openM(row){cur=D.filter(function(r){return r.row===row})[0];
 $('mt').textContent='Update progres '+(cur.jenis==='BAPP'?'BAPP Termin':'BAUF');$('ms').textContent='#'+cur.no+' · '+cur.kegiatan;
 var l=ST[cur.jenis],i=Math.max(0,l.indexOf(cur.status));
 $('st').innerHTML=l.map(function(s,k){return '<option value="'+k+'"'+(k===i?' selected':'')+'>'+s+'</option>'}).join('');
-$('dt').max=iso(new Date());$('no').value=cur.nomor==='-'?'':cur.nomor;$('ct').value='';$('rl').value=cur.realisasi||'';showHist();sync();$('ov').className='ov on'}
-function sync(){var k=+$('st').value;$('nw').style.display=k===3?'block':'none';$('nl').textContent='Nomor '+cur.jenis;
-$('dl').textContent='Tanggal — '+ST[cur.jenis][k];$('dt').value=cur.tgls[k]||iso(new Date());fr()}
+$('dt').max=iso(new Date());$('no').value=cur.jenis==='BAPP'||cur.nomor==='-'?'':cur.nomor;$('ct').value='';$('rl').value=cur.jenis==='BAPP'?'':(cur.realisasi||'');showHist();showTermin();sync();$('ov').className='ov on'}
+function sync(){var k=+$('st').value;$('nw').style.display=k===3?'block':'none';var bp=cur.jenis==='BAPP';$('nl').textContent=bp?'Nomor BAPP termin ini':'Nomor BAUF';$('rb').textContent=bp?'Nilai realisasi termin ini (Rp) — ditambahkan ke total':'Nilai realisasi (Rp)';
+$('dl').textContent='Tanggal — '+ST[cur.jenis][k];$('dt').value=(cur.jenis==='BAPP'&&k===3?'':cur.tgls[k])||iso(new Date());fr()}
 function fr(){var v=$('rl').value;$('rf').textContent=v===''?'':rp(+v)}
 function showHist(){$('hs').innerHTML=cur.hist.length?cur.hist.slice().reverse().map(function(e){return '<div class="he"><b>'+esc(e.o||'Catatan lama')+'</b> <i>'+esc(e.w)+(e.s?' · '+esc(e.s):'')+'</i><div>'+(e.t?esc(e.t):'<em>Status diperbarui</em>')+'</div></div>'}).join(''):'<small>Belum ada catatan.</small>'}
+function showTermin(){var bp=cur.jenis==='BAPP';$('tw').style.display=bp?'block':'none';if(!bp)return;var tot=0;
+$('tl').innerHTML=cur.termin.length?cur.termin.map(function(x){tot+=x.nilai;return '<div class="he" style="display:flex;justify-content:space-between;gap:8px"><span><b>'+(x.ke?'Termin '+x.ke:'Saldo awal')+'</b> · '+esc(x.nomor)+(x.tgl?' · '+fd(x.tgl):'')+'<br>'+rp(x.nilai)+'</span><a href="#" onclick="delTermin(\''+x.id+'\');return false" style="color:#c93a3a;font-size:12px">Hapus</a></div>'}).join('')+'<div style="padding:6px 0;font-weight:700">Total realisasi: '+rp(tot)+'</div>':'<small>Belum ada termin tercatat.</small>'}
+function delTermin(id){var o=$('oleh').value.trim();if(!o){toast('Isi nama pengisi di bagian atas dulu');return}if(!confirm('Hapus termin ini? Total realisasi akan dihitung ulang.'))return;
+fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'delTermin',pin:pin,row:cur.row,no:cur.no,id:id,oleh:o})})
+.then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error);closeM();toast('Termin dihapus ✓');load()}).catch(function(e){toast('Gagal: '+e.message)})}
 function closeM(){$('ov').className='ov'}
 function save(){var o=$('oleh').value.trim();if(!o){toast('Isi nama pengisi di bagian atas dulu');$('oleh').focus();closeM();return}
 var k=+$('st').value,t=$('dt').value,n=$('no').value.trim();
-if(!t){toast('Tanggal wajib diisi');return}if(k===3&&!n){toast('Nomor '+cur.jenis+' wajib diisi');return}if(k===3&&($('rl').value===''||+$('rl').value<0)){toast('Nilai realisasi wajib diisi');return}
+if(!t){toast('Tanggal wajib diisi');return}var rv=$('rl').value,opt=cur.jenis==='BAPP'&&cur.termin.length>0;
+if(k===3&&!(opt&&!n&&rv==='')){if(!n){toast('Nomor '+cur.jenis+' wajib diisi');return}if(rv===''||+rv<0){toast('Nilai realisasi wajib diisi');return}}
 var bt=$('sv');bt.disabled=true;bt.textContent='Menyimpan…';
 fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pin:pin,row:cur.row,no:cur.no,idx:k,tgl:t,nomor:n,real:$('rl').value,catatan:$('ct').value,oleh:o})})
 .then(function(r){return r.json()}).then(function(d){if(d.error)throw new Error(d.error);closeM();toast('Tersimpan ke spreadsheet ✓');load()})
