@@ -105,7 +105,7 @@ var rows=base.filter(function(r){return (!fu||r.unit===fu)&&(!fk||r.rkakl===fk)&
 $('tb').innerHTML=rows.map(function(r){var p=r.kontrak?Math.min(100,r.realisasi/r.kontrak*100):0,f=final(r),s=r.status||'Belum Diisi';
 return '<tr><td>'+r.no+'</td><td style="min-width:280px"><b>'+esc(r.kegiatan)+'</b><small>'+esc(r.rkakl)+' · '+esc(r.unit)+' · '+esc(r.penyedia)+' · '+esc(r.pengadaan)+'</small></td>'
 +'<td><span class="chip '+r.jenis+'">'+(r.jenis==='BAPP'?'BAPP Termin':'BAUF')+'</span></td><td class="num">'+rp(r.kontrak)+'</td>'
-+'<td class="num">'+rp(r.realisasi)+'<div class="pg"><u style="width:'+p+'%"></u></div>'+(r.termin.length?'<small>'+r.termin.length+' termin</small>':'')+'</td>'
++'<td class="num">'+rp(r.realisasi)+'<div class="pg"><u style="width:'+p+'%'+(r.realisasi>0&&r.realisasi<r.kontrak?';background:var(--bad)':'')+'"></u></div>'+(r.termin.length?'<small>'+r.termin.length+' termin</small>':'')+'</td>'
 +'<td'+(late(r)?' class="late"':'')+'>'+(esc(r.batas)||'-')+(late(r)?'<small class="late">terlambat</small>':'')+'</td>'
 +'<td style="max-width:200px;word-break:break-all">'+esc(r.nomor||'-')+'<small>BAUF: '+esc(r.bauf||'-')+'</small></td>'
 +'<td><span class="chip '+(f?'ok':r.status?'wip':'')+'">'+s+'</span>'+(r.tgl?'<small>'+fd(r.tgl)+'</small>':'')+(r.catatan?'<small>'+esc(r.catatan)+(r.hist.length>1?' · '+r.hist.length+' riwayat':'')+'</small>':'')+(r.update?'<small>'+esc(r.update)+' · '+esc(r.oleh)+'</small>':'')+'</td>'
